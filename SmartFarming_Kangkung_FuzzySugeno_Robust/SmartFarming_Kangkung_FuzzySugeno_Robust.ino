@@ -24,6 +24,7 @@
 // ============================================================
 
 // ---------------- WIFI ACCESS POINT + WEB SERVER ----------------
+
 // HP terhubung langsung ke Wi-Fi ESP32, lalu buka http://192.168.4.1
 const char* WIFI_AP_SSID = "SmartFarming-ESP32";
 const char* WIFI_AP_PASSWORD = "smartfarm123"; // Minimal 8 karakter; silakan ganti.
