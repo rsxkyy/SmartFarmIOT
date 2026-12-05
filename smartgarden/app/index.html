@@ -1,0 +1,120 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Garden Kangkung</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f4;--card:#fff;--tx:#1d2a20;--mut:#6b7a6e;--ac:#2f7d4f;--bd:#dde3dc;--a:#2f7d4f;--b:#d9822b}
+@media(prefers-color-scheme:dark){:root{--bg:#141a16;--card:#1d251f;--tx:#e6ece7;--mut:#93a396;--bd:#2d382f;--ac:#5fbf86;--a:#5fbf86;--b:#f0a45a}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:16px 20px;border-bottom:1px solid var(--bd)}h1{margin:0;font-size:18px}h2{font-size:16px;margin:0 0 10px}
+nav{display:flex;gap:6px;padding:10px 20px}nav button{padding:8px 14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;cursor:pointer}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+main{padding:0 20px 30px;max-width:1100px;margin:auto}section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.k{font-size:12px;color:var(--mut)}.v{font-size:24px;font-weight:600}
+label{display:block;font-size:12px;color:var(--mut);margin:6px 0 2px}input,select,textarea,button.act{width:100%;padding:7px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit}
+button.act{background:var(--ac);color:#fff;border:0;margin-top:10px;cursor:pointer;width:auto;padding:8px 16px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+.msg{font-size:13px;margin-top:6px;color:var(--ac)}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
+</style></head><body>
+<header><h1>🌱 Smart Garden Indoor vs Konvensional — Kangkung</h1></header>
+<nav><button data-t="mon" class="on">Monitoring</button><button data-t="inp">Input Data</button><button data-t="ana">Analisis</button></nav>
+<main>
+<section id="mon" class="on">
+ <div class="card"><div class="grid" id="cards"></div><div class="k" id="ts" style="margin-top:8px"></div></div>
+ <div class="card"><div class="row"><div><h2>Riwayat sensor (Kelompok A)</h2></div><div><select id="hrs"><option value="6">6 jam</option><option value="24" selected>24 jam</option><option value="72">3 hari</option><option value="720">30 hari</option></select></div></div><canvas id="chS" height="110"></canvas>
+ <p><a href="/api/export/sensor.csv">Unduh CSV sensor</a></p></div>
+</section>
+<section id="inp">
+ <div class="card"><h2>Pengukuran pertumbuhan (ringkasan per kelompok)</h2><p class="k">Isi satu nilai per kelompok per HST (mis. rata-rata tanaman yang diukur). Jumlah 5 tanaman hanya acuan, boleh diubah jika ada yang mati atau tidak terukur.</p><div class="row">
+  <div><label>Kelompok</label><select id="gg_g"><option>A</option><option>B</option></select></div><div><label>HST</label><input id="gg_hst" type="number" value="3"></div>
+  <div><label>Tinggi (cm)</label><input id="gg_h" type="number" step="0.1"></div><div><label>Jumlah daun</label><input id="gg_l" type="number" step="0.1"></div><div><label>Tanaman diukur</label><input id="gg_n" type="number" value="5"></div></div>
+  <button class="act" id="bgg">Simpan</button><span class="msg" id="mgg"></span></div>
+ <div class="card"><details><summary><b>Data individu per tanaman (opsional)</b> — hanya jika ingin uji statistik tinggi dan daun</summary><div class="row">
+  <div><label>Kode sampel</label><select id="g_s"></select></div><div><label>HST</label><input id="g_hst" type="number" value="3"></div>
+  <div><label>Tinggi (cm)</label><input id="g_h" type="number" step="0.1"></div><div><label>Jumlah daun</label><input id="g_l" type="number"></div></div>
+  <button class="act" id="bg">Simpan</button><span class="msg" id="mg"></span></details></div>
+ <div class="card"><h2>Bobot segar saat panen</h2><div class="row"><div><label>Kode sampel</label><select id="h_s"></select></div><div><label>Bobot (g)</label><input id="h_w" type="number" step="0.1"></div></div>
+  <button class="act" id="bh">Simpan</button><span class="msg" id="mh"></span></div>
+ <div class="card"><h2>Lembar observasi</h2><div class="row"><div><label>Kelompok</label><select id="o_g"><option>A</option><option>B</option></select></div><div><label>Tanggal</label><input id="o_d" type="date"></div>
+  <div><label>Suhu (°C)</label><input id="o_t" type="number" step="0.1"></div><div><label>Kelembapan udara (%)</label><input id="o_h" type="number" step="0.1"></div><div><label>Curah hujan (mm)</label><input id="o_r" type="number" step="0.1"></div></div>
+  <label>Hama</label><input id="o_p"><label>Kejadian khusus / gangguan</label><input id="o_e">
+  <button class="act" id="bo">Simpan</button><span class="msg" id="mo"></span></div>
+ <div class="card"><h2>Data pertumbuhan (ringkasan) terbaru</h2><div class="wrap"><table id="tgg"></table></div><details style="margin-top:8px"><summary>Data individu terbaru</summary><div class="wrap"><table id="tg"></table></div></details><p><a href="/api/export/growth_group.csv">CSV pertumbuhan (ringkasan)</a> · <a href="/api/export/growth.csv">CSV individu</a> · <a href="/api/export/harvest.csv">CSV panen</a> · <a href="/api/export/observations.csv">CSV observasi</a></p></div>
+</section>
+<section id="ana">
+ <div class="card"><button class="act" id="run" style="margin:0">Hitung analisis</button> <span class="msg" id="ma"></span>
+  <p class="k">Uji dipilih sesuai subbab 2.4.7 (Shapiro-Wilk, Levene → t-Test / Welch / Mann-Whitney, α = 0,05). Tinjau hasil dan verifikasi dengan Excel (unduh CSV di tab Input Data).</p></div>
+ <div class="card"><h2>Ringkasan uji statistik</h2><div class="wrap"><table id="tr"></table></div></div>
+ <div class="card"><div class="row"><div><h2>Pola pertumbuhan (rata-rata ± SD)</h2></div><div><select id="par"><option value="h">Tinggi tanaman (cm)</option><option value="l">Jumlah daun (helai)</option></select></div></div><canvas id="chG" height="110"></canvas></div>
+<div class="card"><div class="row"><div><h2>Q-Q plot (pemeriksaan normalitas)</h2><p class="k">Tinggi akhir, jumlah daun akhir, dan bobot segar per kelompok. Titik yang dekat garis berarti mendekati normal. Dengan n = 5 per kelompok, grafik ini hanya pelengkap Shapiro-Wilk.</p></div><div><button class="act" id="dq" style="margin:0">Unduh gambar (PNG)</button></div></div>
+ <canvas id="qq" width="1000" height="1260" style="width:100%;max-width:760px;background:#fff;border-radius:6px"></canvas></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),f=(v,d=2)=>v==null?'–':Number(v).toFixed(d);
+const api=async(p,o)=>{const r=await fetch(p,o);if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.detail||r.statusText)}return r.json()};
+const post=(p,d)=>api(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
+const num=id=>$(id).value===''?null:Number($(id).value),charts={};
+function draw(id,cfg){charts[id]&&charts[id].destroy();charts[id]=new Chart($(id),cfg)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#'+b.dataset.t).classList.add('on');load(b.dataset.t)});
+async function mon(){
+ const l=await api('/api/sensor/latest'),it=[['Suhu udara',f(l.air_temp_c,1)+' °C'],['Kelembapan udara',f(l.air_humidity_pct,1)+' %'],['Kelembapan tanah',f(l.soil_moisture_pct,1)+' %'],['Pencahayaan',l.light_status||(l.light_lux!=null?f(l.light_lux,0)+' lux':'–')]];
+ $('#cards').innerHTML=it.map(x=>`<div><div class="k">${x[0]}</div><div class="v">${x[1]}</div></div>`).join('');
+ $('#ts').textContent=l.recorded_at?'Pembacaan terakhir: '+l.recorded_at:'Belum ada data sensor.';
+ const d=await api('/api/sensor?hours='+$('#hrs').value),ds=(k,n,c)=>({label:n,data:d.map(r=>r[k]),borderColor:c,pointRadius:0,borderWidth:2,tension:.2});
+ draw('#chS',{type:'line',data:{labels:d.map(r=>r.recorded_at.slice(5,16)),datasets:[ds('air_temp_c','Suhu (°C)',css('--b')),ds('air_humidity_pct','RH udara (%)','#4a90d9'),ds('soil_moisture_pct','Tanah (%)',css('--a'))]},options:{animation:false,scales:{x:{ticks:{maxTicksLimit:8}}}}});
+}
+async function inp(){inp2();
+ const p=await api('/api/plants');['#g_s','#h_s'].forEach(s=>$(s).innerHTML=p.map(x=>`<option>${x.sample_code}</option>`).join(''));
+ if(!$('#o_d').value)$('#o_d').value=new Date().toISOString().slice(0,10);
+ const g=await api('/api/growth');$('#tg').innerHTML='<tr><th>Kelompok</th><th>Sampel</th><th>HST</th><th>Tinggi (cm)</th><th>Daun</th><th>Waktu</th><th></th></tr>'+g.slice(0,15).map(r=>`<tr><td>${r.grp}</td><td>${r.sample_code}</td><td>${r.hst}</td><td>${r.height_cm}</td><td>${r.leaf_count}</td><td>${r.measured_at}</td><td><a href="#" onclick="delG('${r.sample_code}',${r.hst});return false">Hapus</a></td></tr>`).join('');
+}
+async function inp2(){const gg=await api('/api/group-growth');$('#tgg').innerHTML='<tr><th>Kelompok</th><th>HST</th><th>Tinggi (cm)</th><th>Daun</th><th>n</th><th>Waktu</th><th></th></tr>'+gg.slice(0,20).map(r=>`<tr><td>${r.grp}</td><td>${r.hst}</td><td>${r.height_cm}</td><td>${r.leaf_count}</td><td>${r.n_measured??''}</td><td>${r.measured_at}</td><td><a href="#" onclick="delGG('${r.grp}',${r.hst});return false">Hapus</a></td></tr>`).join('')}
+async function delGG(g,k){if(!confirm('Hapus data kelompok '+g+' HST '+k+'?'))return;try{await api('/api/group-growth/'+g+'/'+k,{method:'DELETE'});inp2()}catch(e){alert(e.message)}}
+async function delG(s,k){if(!confirm('Hapus data '+s+' HST '+k+'?'))return;try{await api('/api/growth/'+s+'/'+k,{method:'DELETE'});inp()}catch(e){alert(e.message)}}
+const save=(btn,msg,fn)=>$(btn).onclick=async()=>{try{await fn();$(msg).textContent='✓ Tersimpan';inp()}catch(e){$(msg).textContent='✗ '+e.message}};
+save('#bg','#mg',()=>post('/api/growth',{sample_code:$('#g_s').value,hst:num('#g_hst'),height_cm:num('#g_h'),leaf_count:num('#g_l')}));
+save('#bgg','#mgg',()=>post('/api/group-growth',{group_code:$('#gg_g').value,hst:num('#gg_hst'),height_cm:num('#gg_h'),leaf_count:num('#gg_l'),n_measured:num('#gg_n')}));
+save('#bh','#mh',()=>post('/api/harvest',{sample_code:$('#h_s').value,fresh_weight_g:num('#h_w')}));
+save('#bo','#mo',()=>post('/api/observations',{group_code:$('#o_g').value,observed_date:$('#o_d').value,air_temp_c:num('#o_t'),air_humidity_pct:num('#o_h'),rainfall_mm:num('#o_r'),pest_notes:$('#o_p').value,event_notes:$('#o_e').value}));
+const PN={height:'Tinggi akhir (cm)',leaf_count:'Jumlah daun akhir',fresh_weight:'Bobot segar (g)'};
+async function ana(){
+ const r=await api('/api/analysis');
+ $('#tr').innerHTML='<tr><th>Parameter</th><th>A (rata-rata ± SD)</th><th>B (rata-rata ± SD)</th><th>Selisih (%)</th><th>Shapiro p A/B</th><th>Levene p</th><th>Uji</th><th>p</th><th>Efek</th><th>Kesimpulan</th></tr>'+(r.length?r.map(x=>`<tr><td>${PN[x.parameter]}</td><td>${f(x.mean_a)} ± ${f(x.sd_a)}</td><td>${f(x.mean_b)} ± ${f(x.sd_b)}</td><td>${f(x.diff)} (${f(x.diff_pct,1)}%)</td><td>${f(x.shapiro_p_a,3)} / ${f(x.shapiro_p_b,3)}</td><td>${f(x.levene_p,3)}</td><td>${x.test_used}</td><td>${f(x.p_value,4)}</td><td>${x.effect_type} = ${f(x.effect_size)}</td><td><b>${x.significant?'Signifikan':'Tidak signifikan'}</b></td></tr>`).join('')+['height','leaf_count','fresh_weight'].filter(p=>!r.some(x=>x.parameter===p)).map(p=>`<tr><td>${PN[p]}</td><td colspan="9">Belum dapat diuji (butuh data individu minimal 2 tanaman per kelompok)</td></tr>`).join(''):'<tr><td>Belum ada hasil. Klik "Hitung analisis".</td></tr>');
+ const s=await api('/api/growth/summary'),k=$('#par').value,hs=[...new Set(s.map(x=>x.hst))].sort((a,b)=>a-b),ds=[];
+ for(const [g,c] of [['A',css('--a')],['B',css('--b')]]){const m=hs.map(h=>(s.find(x=>x.grp===g&&x.hst===h)||{})),mean=m.map(x=>x[k+'_mean']),sd=m.map(x=>x[k+'_sd']);
+  ds.push({label:'Kelompok '+g,data:mean,borderColor:c,borderWidth:2.5,tension:.2},{label:g+' +SD',data:mean.map((v,i)=>v==null||sd[i]==null?null:v+sd[i]),borderColor:c,borderDash:[4,4],borderWidth:1,pointRadius:0},{label:g+' −SD',data:mean.map((v,i)=>v==null||sd[i]==null?null:v-sd[i]),borderColor:c,borderDash:[4,4],borderWidth:1,pointRadius:0})}
+ qq().catch(()=>{});draw('#chG',{type:'line',data:{labels:hs,datasets:ds},options:{animation:false,scales:{x:{title:{display:true,text:'HST'}}}}});
+}
+function drawQQ(ctx,d,ox,oy,w,h,title){
+ const L=62,R=16,T=34,B=44,pw=w-L-R,ph=h-T-B;
+ ctx.fillStyle='#000';ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.font='14px "Times New Roman",serif';ctx.textAlign='center';
+ ctx.fillText(title,ox+L+pw/2,oy+18);ctx.strokeRect(ox+L,oy+T,pw,ph);
+ if(!d){ctx.fillText('Data belum cukup (minimal 3 sampel)',ox+L+pw/2,oy+T+ph/2);return}
+ const ln=[d.x[0],d.x[d.x.length-1]].map(x=>(d.slope||0)*x+(d.intercept||0)),
+  y0=Math.min(...d.y,...ln),y1=Math.max(...d.y,...ln),x0=Math.min(...d.x),x1=Math.max(...d.x),
+  py=(y1-y0||1)*.1,px=(x1-x0||1)*.1,ymin=y0-py,ymax=y1+py,xmin=x0-px,xmax=x1+px,
+  X=v=>ox+L+(v-xmin)/(xmax-xmin)*pw,Y=v=>oy+T+ph-(v-ymin)/(ymax-ymin)*ph,
+  fx=v=>v.toFixed(2),fy=v=>(ymax-ymin)>=10?v.toFixed(0):(ymax-ymin)>=1?v.toFixed(1):v.toFixed(2);
+ ctx.font='12px "Times New Roman",serif';
+ for(let i=0;i<=4;i++){const tx=xmin+(xmax-xmin)*i/4,ty=ymin+(ymax-ymin)*i/4;
+  ctx.beginPath();ctx.moveTo(X(tx),oy+T+ph);ctx.lineTo(X(tx),oy+T+ph+4);ctx.moveTo(ox+L-4,Y(ty));ctx.lineTo(ox+L,Y(ty));ctx.stroke();
+  ctx.textAlign='center';ctx.fillText(fx(tx),X(tx),oy+T+ph+17);ctx.textAlign='right';ctx.fillText(fy(ty),ox+L-7,Y(ty)+4)}
+ ctx.textAlign='center';ctx.fillText('Kuantil teoritis (normal)',ox+L+pw/2,oy+h-6);
+ ctx.save();ctx.translate(ox+13,oy+T+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText('Nilai sampel',0,0);ctx.restore();
+ ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(X(x0),Y(ln[0]));ctx.lineTo(X(x1),Y(ln[1]));ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle=d.group==='A'?'#1f4e9c':'#c0392b';
+ d.x.forEach((x,i)=>{ctx.beginPath();ctx.arc(X(x),Y(d.y[i]),4.5,0,7);ctx.fill()});
+ ctx.fillStyle='#000';ctx.textAlign='left';ctx.fillText('r = '+(d.r==null?'–':d.r.toFixed(3)),ox+L+8,oy+T+16);
+}
+async function qq(){
+ const r=await api('/api/qq'),cv=$('#qq'),ctx=cv.getContext('2d');
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+ ['height','leaf_count','fresh_weight'].forEach((p,i)=>['A','B'].forEach((g,j)=>{const d=r.find(x=>x.parameter===p&&x.group===g);
+  drawQQ(ctx,d,j*500,i*420,500,420,PN[p]+' – Kelompok '+g+(d?' (n = '+d.n+')':''))}));
+}
+$('#dq').onclick=()=>$('#qq').toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='qq_plot.png';a.click()});
+$('#run').onclick=async()=>{try{await post('/api/analysis/run',{});$('#ma').textContent='✓ Selesai';ana()}catch(e){$('#ma').textContent='✗ '+e.message}};
+$('#hrs').onchange=mon;$('#par').onchange=ana;
+const load=t=>({mon,inp,ana}[t])();load('mon');setInterval(()=>$('#mon').classList.contains('on')&&mon(),15000);
+</script></body></html>
